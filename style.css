@@ -12,12 +12,42 @@
     pointer-events: none;
     background: #102b44;
     visibility: hidden;
-    animation: reveal-site 900ms cubic-bezier(.22,.75,.25,1) backwards;
+    animation: reveal-site 440ms cubic-bezier(.25,.65,.3,1) backwards;
   }
 
   @keyframes reveal-site {
     from, to { visibility: visible; }
-    from { clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0, 48% 48%,48% 52%,52% 52%,52% 48%,48% 48%); }
+    from { clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0, 30% 30%,30% 70%,70% 70%,70% 30%,30% 30%); }
     to { clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0, 0 0,0 100%,100% 100%,100% 0,0 0); }
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button, .contact, .filters button {
+    transition: transform 120ms ease-out;
+  }
+
+  .button:active, .contact:active, .filters button:active {
+    transform: scale(.985);
+  }
+}
+
+@keyframes content-arrives {
+  from { opacity: .35; transform: translateY(var(--arrival-distance, 12px)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .intro, .hero .panel {
+    animation: content-arrives 560ms cubic-bezier(.2,.7,.25,1) 120ms backwards;
+  }
+  .hero .panel { animation-delay: 200ms; }
+  .cards article.arrived {
+    animation: content-arrives 480ms cubic-bezier(.2,.7,.25,1) backwards;
+  }
+  .equipment-results, #catalog details[open] p, .menu[open] > div {
+    --arrival-distance: 6px;
+    animation: content-arrives 240ms ease-out;
+  }
+  .menu[open] > div { --arrival-distance: -6px; }
 }

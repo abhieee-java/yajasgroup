@@ -16,8 +16,20 @@ function Catalog() {
   return el(React.Fragment, null,
     el('div', {className:'filters', 'aria-label':'Filter by space', role:'group'}, rooms.map(name =>
       el('button', {key:name, 'aria-pressed':room === name, onClick:() => setRoom(name)}, name))),
-    systems.filter(item => room === 'All' || item[0] === room).map(([space, title, description]) =>
-      el('details', {key:title}, el('summary', null, title), el('p', null, description)))
+    el('div', {className:'equipment-results', key:room}, systems.filter(item => room === 'All' || item[0] === room).map(([space, title, description]) =>
+      el('details', {key:title}, el('summary', null, title), el('p', null, description))))
   );
 }
 ReactDOM.createRoot(document.getElementById('catalog')).render(el(Catalog));
+
+if ('IntersectionObserver' in window) {
+  const arrival = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('arrived');
+        arrival.unobserve(entry.target);
+      }
+    }
+  }, {threshold: 0.12});
+  document.querySelectorAll('.cards article').forEach(card => arrival.observe(card));
+}
