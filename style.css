@@ -572,3 +572,7 @@ h3 { font-size: 22px; letter-spacing: -.01em; line-height: 1.25; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+.practice-media.service-banner { aspect-ratio: auto; }
+.service-banner img { display: block; height: auto; }
+.practice:hover .service-banner img { transform: none; }
