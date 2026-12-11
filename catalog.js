@@ -9,27 +9,40 @@ const systems = [
   ['Events', 'Recording & live streaming', 'Cameras, a video switcher, and an encoder combine stage video, presentation slides, and mixed audio for online viewers or later playback.'],
   ['Public spaces', 'Assistive listening', 'A hearing loop or wireless receiver carries programme audio directly to compatible hearing aids or headphones in halls and auditoriums.']
 ];
+
 const el = React.createElement;
+const spaces = ['All', ...new Set(systems.map(item => item[0]))];
+const countFor = name => name === 'All' ? systems.length : systems.filter(item => item[0] === name).length;
+
 function Catalog() {
-  const [room, setRoom] = React.useState('All');
-  const rooms = ['All', ...new Set(systems.map(item => item[0]))];
+  const [space, setSpace] = React.useState('All');
+  const [changed, setChanged] = React.useState(false);
+  const shown = systems.filter(item => space === 'All' || item[0] === space);
+
+  const choose = name => {
+    setSpace(name);
+    setChanged(true);
+  };
+
   return el(React.Fragment, null,
-    el('div', {className:'filters', 'aria-label':'Filter by space', role:'group'}, rooms.map(name =>
-      el('button', {key:name, 'aria-pressed':room === name, onClick:() => setRoom(name)}, name))),
-    el('div', {className:'equipment-results', key:room}, systems.filter(item => room === 'All' || item[0] === room).map(([space, title, description]) =>
-      el('details', {key:title}, el('summary', null, title), el('p', null, description))))
+    el('div', {className: 'filters', role: 'group', 'aria-label': 'Filter by space'},
+      spaces.map(name => el('button', {
+        type: 'button',
+        key: name,
+        'aria-pressed': space === name,
+        onClick: () => choose(name)
+      }, name, el('span', {className: 'count', 'aria-hidden': 'true'}, countFor(name))))),
+    el('p', {className: 'visually-hidden', role: 'status'},
+      changed ? `Showing ${shown.length} ${shown.length === 1 ? 'system' : 'systems'}${space === 'All' ? '' : ' for ' + space.toLowerCase()}` : ''),
+    el('div', {className: 'equipment' + (changed ? ' is-changing' : ''), key: space},
+      shown.map(([where, title, description]) =>
+        el('details', {key: title},
+          el('summary', null,
+            el('span', {className: 'eq-title'}, title),
+            space === 'All' ? el('span', {className: 'eq-space'}, where) : null,
+            el('span', {className: 'eq-icon', 'aria-hidden': 'true'})),
+          el('p', null, description))))
   );
 }
-ReactDOM.createRoot(document.getElementById('catalog')).render(el(Catalog));
 
-if ('IntersectionObserver' in window) {
-  const arrival = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('arrived');
-        arrival.unobserve(entry.target);
-      }
-    }
-  }, {threshold: 0.12});
-  document.querySelectorAll('.cards article').forEach(card => arrival.observe(card));
-}
+ReactDOM.createRoot(document.getElementById('catalog')).render(el(Catalog));
